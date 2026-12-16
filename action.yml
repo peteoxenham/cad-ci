@@ -1,5 +1,8 @@
-name: Compare CAD
-description: Compare two committed CAD bundles and upload the review files.
+name: cad-ci
+description: Compare two committed CAD bundles on a pull request and upload the review.
+branding:
+  icon: box
+  color: blue
 inputs:
   path:
     description: Directory containing model.glb and review.json, relative to the repository root.

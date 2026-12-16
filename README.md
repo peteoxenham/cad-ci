@@ -14,7 +14,7 @@ The depth match is 0.001 mm along the view. It hides rendering noise. Faceting c
 
 ## Add it to a repository
 
-An agent wiring this into another repository should follow these steps and [schema/bundle.md](schema/bundle.md). Do not copy this Python into that repository. Pin the actions.
+An agent wiring this into another repository should follow these steps and [schema/bundle.md](schema/bundle.md). Do not copy this Python into that repository. Pin the actions. GitHub Marketplace lists the root comparison action. The comment publisher is `peteoxenham/cad-ci/publish` and is not a separate listing.
 
 1. Commit one bundle directory, with `model.glb` and `review.json`, on the default branch. This repository does not turn a STEP file or a native CAD file into that bundle. The pull request and the default branch both need the directory. A pull request that introduces the directory has no base revision to compare, so land the bundle first and review later changes.
 2. Copy [templates/cad-review.yml](templates/cad-review.yml) and [templates/cad-comment.yml](templates/cad-comment.yml) into `.github/workflows/`. Keep the comparison workflow's name, `CAD comparison`. In both files replace `PIN` with one release commit:

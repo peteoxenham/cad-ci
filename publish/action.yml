@@ -1,5 +1,8 @@
 name: Publish CAD review
 description: Post one validated CAD review from a workflow_run on the default branch.
+branding:
+  icon: box
+  color: blue
 inputs:
   repository:
     description: owner/name that must match the workflow repository
