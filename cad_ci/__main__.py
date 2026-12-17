@@ -1,4 +1,4 @@
-"""Compare two CAD bundles, or publish a review from a trusted workflow."""
+"""Compare source snapshots or CAD bundles, or publish from a trusted workflow."""
 import argparse
 from pathlib import Path
 
@@ -18,7 +18,18 @@ def main(argv=None):
     compare.add_argument("--head-commit")
     compare.add_argument("--title", default="CAD")
     commands.add_parser("publish", help="post the validated review from a workflow_run on the default branch")
+    inspect = commands.add_parser("impact", help="compare three source snapshots without building CAD")
+    for role in ("ancestor", "base", "head"):
+        inspect.add_argument(role, type=Path)
     args = parser.parse_args(argv)
+    if args.command == "impact":
+        from .checks import Invalid, pretty, read
+        from .impact import impact
+        try:
+            print(pretty(impact(read(args.ancestor), read(args.base), read(args.head))), end="")
+        except (Invalid, OSError) as exc:
+            parser.error(str(exc))
+        return
     if args.command == "publish":
         publish()
         return

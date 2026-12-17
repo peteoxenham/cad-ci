@@ -14,6 +14,16 @@ The depth match is 0.001 mm along the view. It hides rendering noise. Faceting c
 
 ![A pull-request comment comparing a wheel assembly and a brake caliper. Coral is the former revision and teal is the revised one.](docs/comment.png)
 
+## Review parallel edits before export
+
+Use [three source snapshots](schema/impact.md) from the common ancestor, the current target and a proposed branch to find shared edits, affected interfaces and missing endpoints. This advisory command needs only the source records.
+
+```sh
+python3 -m cad_ci impact ancestor.json base.json head.json
+```
+
+Producers can also import the [Python API](schema/impact.md#python-api) for feature inputs, comparison and rendering. The existing two-revision actions and bundle format stay unchanged.
+
 ## Add it to a repository
 
 An agent wiring this into another repository should follow these steps and [schema/bundle.md](schema/bundle.md). Do not copy this Python into that repository. Pin the actions. GitHub Marketplace lists the root comparison action. The comment publisher is `peteoxenham/cad-ci/publish` and is not a separate listing.

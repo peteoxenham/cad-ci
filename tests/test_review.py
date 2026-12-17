@@ -88,6 +88,26 @@ def trigger():
 
 
 class Comparison(unittest.TestCase):
+    def test_api_reads_literal_features_and_reports_renames(self):
+        from cad_ci import api
+        pin = {"command": "solid.cylinder", "params": {
+            "name": "pin", "body_name": "pin", "operation": "new", "diameter": 8,
+            "base": [0, 0, 0], "axis": [0, 0, 1], "height": "height"}}
+        self.assertEqual(api.inputs([pin]), {("pin", "pin", "cylinder-diameter"): 8})
+        self.assertEqual(api.cylinder_walls([pin]), {"pin": (2, 0, 0, 4)})
+        old, new = model(), model()
+        new["solids"]["cover"] = new["solids"].pop("cap")
+        new["owners"]["cover"] = new["owners"].pop("cap")
+        new["gaps"] = {("base", "cover"): 2}
+        new["glb"] = glb({k: v["bounds"] for k, v in new["solids"].items()})
+        delta = api.compare(old, new)["diff"]
+        self.assertEqual(delta["added"], ["cover"])
+        self.assertEqual(delta["removed"], ["cap"])
+        self.assertEqual(api.diff(old, new)["removed"], ["cap"])
+        new["exchanges"] = {"reconciled": False, "worst_bbox_mm": 0}
+        with self.assertRaisesRegex(api.Invalid, "not reconciled"):
+            api.compare(old, new)
+
     def test_only_simple_literal_cylinders_can_supply_a_wall(self):
         p = dict(name="pin",body_name="pin",base=[2,"-tip",4],axis=[0,1,0],
                  operation="new",radius=3,height="tip + reach")
