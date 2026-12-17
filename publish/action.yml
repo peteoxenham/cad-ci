@@ -19,7 +19,7 @@ inputs:
     required: false
     default: "true"
   token:
-    description: User token that can attach images. Leave empty to post the text and a run link.
+    description: Fine-grained PAT stored as CAD_CI_ATTACHMENT_TOKEN. Empty posts text, names that secret, and links the run.
     required: false
     default: ""
 runs:

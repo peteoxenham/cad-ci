@@ -151,7 +151,8 @@ def attach(repo_id, files):
     if not files:
         return {}, None
     if not os.environ.get("CAD_CI_ATTACHMENT_TOKEN"):
-        return {}, "Attachments are disabled. Download the pictures from the review run."
+        return {}, ("Store `CAD_CI_ATTACHMENT_TOKEN` on the comment job's environment. "
+                    "Download the pictures from the review run until that secret is set.")
     if REQUIRE_PRIVATE:
         test = upload(repo_id,"access-test.png",probe())
         # Never follow a redirect to a CDN. An ambiguous result keeps every real picture in the artifact.
@@ -241,7 +242,8 @@ def publish(event):
     except Exception as exc:
         print("Attachments withheld ·", str(exc) if type(exc) is Invalid else type(exc).__name__)
         failed = True
-        urls,notice = {}, "Private inline images unavailable. Use the review run to download the pictures."
+        urls,notice = {}, ("Could not upload with `CAD_CI_ATTACHMENT_TOKEN`. "
+                          "Check that environment secret, then download the pictures from the review run.")
     if current(pr,head):
         post(pr, comment(data,urls,link=link,notice=notice,title=TITLE))
     if failed:

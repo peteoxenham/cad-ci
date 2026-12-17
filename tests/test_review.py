@@ -480,9 +480,23 @@ class TrustBoundary(unittest.TestCase):
             self.assertEqual(post.call_count,1)
             message = post.call_args.args[1]
             self.assertIn("/actions/runs/49558342317",message)
-            self.assertIn("Attachments are disabled",message)
+            self.assertIn("CAD_CI_ATTACHMENT_TOKEN",message)
+            self.assertIn("environment",message)
+            self.assertNotIn("Attachments are disabled",message)
             self.assertNotIn("![",message)
             self.assertIn("bores",message)
+
+    def test_failed_upload_names_the_token(self):
+        with patch.dict(os.environ,CAD_CI_ATTACHMENT_TOKEN="fixture"), \
+                patch.object(publisher,"current",return_value=True), \
+                patch.object(publisher,"download",return_value=bundle()), \
+                patch.object(publisher,"attach",side_effect=Invalid("anonymous image privacy was not established")), \
+                patch.object(publisher,"post") as post:
+            with self.assertRaises(SystemExit):
+                publisher.publish(trigger())
+            message = post.call_args.args[1]
+            self.assertIn("CAD_CI_ATTACHMENT_TOKEN",message)
+            self.assertNotIn("![",message)
 
     def test_unreconciled_exact_files_are_refused_before_a_picture(self):
         old, new = model(), model()

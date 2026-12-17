@@ -20,7 +20,7 @@ The publisher accepts the repository's default branch. It does not require that 
 
 ## Pull requests and secrets
 
-The comparison action has `contents: read` and no secrets. The publish action runs from `workflow_run` on the default branch. A pull request must not receive `CAD_CI_ATTACHMENT_TOKEN`. Private geometry is uploaded only after an anonymous GET of a synthetic PNG returns 404. Any other status keeps the pictures in the artifact.
+The comparison action has `contents: read` and no secrets. The publish action runs from `workflow_run` on the default branch. A pull request must not receive `CAD_CI_ATTACHMENT_TOKEN`. If that environment secret is empty, the comment names it and keeps the pictures in the run. Private geometry is uploaded only after an anonymous GET of a synthetic PNG returns 404. Any other status keeps the pictures in the artifact.
 
 New comments start with `<!-- cad-ci -->`. Also update a bot comment that still starts with `<!-- cad-diff -->`, and write the new marker over it.
 
