@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 642" width="1200" height="642" role="img" aria-labelledby="title about">
+  <title id="title">Keyed block — screw section and dowel location</title>
+  <desc id="about">The screw extends 0.5625 inch into the plate. The last full internal thread is 0.65625 inch below the joint. The underside dowel bore is at X +0.750, Y +0.375 inches from the block center.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill:#172e3d; font-size:17px }
+      .h { font-size:23px; font-weight:700 }
+      .small { font-size:14px; font-weight:500; fill:#4b6472 }
+      .label { font-size:14px; letter-spacing:1.5px; fill:#196962; font-weight:700 }
+      .value { font-weight:700; font-variant-numeric:tabular-nums }
+      .leader { fill:none; stroke:#415e6b; stroke-width:1.4 }
+      .axis { stroke:#688491; stroke-dasharray:9 4 2 4; fill:none; opacity:.7 }
+      .block { fill:#b9e4df; stroke:#326f73; stroke-width:1.7 }
+      .plate { fill:#cbd8e3; stroke:#50687a; stroke-width:1.7 }
+      .ghost { fill:none; stroke:#a74a28; stroke-dasharray:4 2; stroke-width:2 }
+      .pin { fill:#e8a23c; stroke:#925610; stroke-width:1.7 }
+    </style>
+    <pattern id="incomplete" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="7" height="7" fill="#feeaca"/>
+      <path d="M0 0 V7" stroke="#bd7523" stroke-width="2"/>
+    </pattern>
+    <pattern id="threads" width="81" height="13.5" patternUnits="userSpaceOnUse" x="179.5" y="294">
+      <path d="M0 0 L6.75 6.75 L0 13.5 M81 0 L74.25 6.75 L81 13.5" stroke="#ffffff" stroke-width="1.8" fill="none"/>
+    </pattern>
+    <g id="seat">
+      <circle r="25" stroke="#316870" stroke-width="1.8" fill="#fafeff"/>
+      <circle r="17.5" stroke="#316870" stroke-width="1.6" fill="#cbd8e3"/>
+      <path class="axis" d="M-30 0H30M0 -30V30"/>
+    </g>
+  </defs>
+  <path fill="#fbfcfd" d="M0 0H1200V642H0Z"/>
+  <path d="M620 30V611" stroke="#c5d2d9"/>
+  <text class="label" x="42" y="40">SECTION THROUGH SCREW</text>
+  <text class="h" x="42" y="71">3/8-16 UNC blind tapped hole</text>
+  <text class="label" x="663" y="40">TOP VIEW</text>
+  <text class="h" x="663" y="71">Dowel location and bore limits</text>
+  <path class="plate" d="M65 294H186.25V516.72L220 537L253.75 516.72V294H310V564H65Z"/>
+  <path class="block" d="M65 105H152.5V199.5H172.75V294H65Z M310 105H287.5V199.5H267.25V294H310Z"/>
+  <rect x="186.25" y="435.75" width="67.5" height="67.5" fill="url(#incomplete)"/>
+  <path d="M159.25 118.5H186.25V161.7H253.75V118.5H280.75V199.5H260.5V415.5H179.5V199.5H159.25Z" fill="#31485d" stroke="#172e3d" stroke-width="1.8"/>
+  <rect x="179.5" y="294" width="81" height="121.5" fill="url(#threads)"/>
+  <path class="axis" d="M220 93V557"/>
+  <path d="M179.5 415.5V435.75H260.5V415.5" stroke="#345f73" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>
+  <text x="84" y="251" class="label">BLOCK</text>
+  <text x="84" y="343" class="label" style="fill:#304c64">PLATE</text>
+  <g class="leader">
+    <path d="M283 118.5H335M286 105H315"/>
+    <path d="M272 199.5H335M285 294H335"/>
+    <path d="M262 415.5L300 378H335M260 435.75H335"/>
+    <path d="M254 471H291L313 486H335M220 537L315 548H335"/>
+  </g>
+  <text x="350" y="120" class="value">0.0625 below top</text>
+  <text x="350" y="144" class="small">Ø0.625 × 0.4375 recess</text>
+  <text x="350" y="200" class="value">Counterbore floor</text>
+  <text x="350" y="224" class="small">0.4375 grip · no washer</text>
+  <text x="350" y="298" class="value">Joint plane · Z = 0</text>
+  <text x="350" y="323" class="small">Depths increase downwards</text>
+  <text x="350" y="381" class="value">0.5625 screw tip</text>
+  <text x="350" y="439" class="value">0.65625 last full thread</text>
+  <text x="350" y="489" class="value">5 lead pitches · 0.3125</text>
+  <text x="350" y="512" class="small">Exclude from engagement</text>
+  <text x="350" y="553" class="value">1.125 drill tip · 118°</text>
+  <text x="350" y="576" class="small">1.03112 full diameter</text>
+  <text x="42" y="611" class="small">Nominal inches · thread outline schematic · see limits for tolerances</text>
+  <rect class="block" x="695" y="108" width="296" height="296"/>
+  <path class="axis" d="M680 256H1006M843 95V417"/>
+  <g transform="translate(843 256) scale(1.05714286)">
+    <use xlink:href="#seat" x="-100" y="100"/>
+    <use xlink:href="#seat" x="100" y="100"/>
+    <use xlink:href="#seat" x="100" y="-100"/>
+    <use xlink:href="#seat" x="-100" y="-100"/>
+    <circle r="67.082" stroke="#7d999f" stroke-dasharray="4 5" fill="none"/>
+    <circle class="pin" cx="60" cy="-30" r="10"/>
+    <circle class="ghost" cx="-30" cy="-60" r="10"/>
+    <circle class="ghost" cx="-60" cy="30" r="10"/>
+    <circle class="ghost" cx="30" cy="60" r="10"/>
+  </g>
+  <g class="value">
+    <text x="771" y="369">A</text><text x="903" y="369">B</text>
+    <text x="903" y="150">C</text><text x="771" y="150">D</text>
+  </g>
+  <path class="leader" d="M916 224H975L1007 199H1015"/>
+  <text x="1024" y="199" class="value">Pin center</text>
+  <text x="1024" y="224" class="small">X +0.750</text>
+  <text x="1024" y="245" class="small">Y +0.375</text>
+  <circle class="ghost" cx="1034" cy="297" r="9"/>
+  <text x="1053" y="302" class="small">Bore after</text>
+  <text x="1024" y="327" class="small">90°, 180°, 270° rotation</text>
+  <text x="695" y="440" class="small">3.500 square · 2.500 between screw centers · pin shown through block</text>
+  <path d="M663 466H1156" stroke="#c5d2d9"/>
+  <path class="block" d="M695 490H853V541H791V507H757V541H695Z"/>
+  <path class="plate" d="M695 541H762V605H695Z M786 541H853V605H786Z"/>
+  <rect class="pin" x="759" y="516" width="30" height="50"/>
+  <path d="M759 541H762V566H759Z M786 541H789V566H786Z" fill="#a85c17"/>
+  <text class="value" x="877" y="508">Block · clearance</text>
+  <text class="small" x="877" y="529">Ø0.2520–0.2525 blind socket</text>
+  <text class="value" x="877" y="563">Plate · interference</text>
+  <text class="small" x="877" y="584">Ø0.24990–0.25000 through seat</text>
+  <text class="small" x="877" y="607">Fit detail exaggerated</text>
+</svg>

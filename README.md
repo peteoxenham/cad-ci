@@ -38,6 +38,8 @@ python3 -m examples.cartridge --defect shoulder
 
 The last command fails on purpose. The bolt still projects 2 mm but has lost most of its usable thread overlap. The [standalone example](examples/cartridge.py) also tests straight withdrawal and missing evidence using ordinary Python functions. Only required findings and analysis errors block the run. A passing check applies to the stated inputs and limits.
 
+Run `python3 -m examples.keyed_block` for a [worked mounting joint](examples/keyed_block/README.md) with four blind tapped holes, counterbored seats, a locating dowel and installation clearance. The example solves for the screw lengths and drill depths that work across all four corners. Try `--defect proud` to see how one counterbore can leave each corner individually feasible while ruling out a common screw length.
+
 **For another project**, keep its [requirements](schema/engineering.md) separate from the model. Use the [read-only test workflow](templates/engineering.yml) to compare accepted limits with the proposed [bundle](schema/bundle.md). For custom measurements, import the [Python API](schema/engineering.md#write-a-custom-check) from trusted project code. [Follow the setup guide](examples/README.md#use-this-in-your-repository) to pin the runner, prove a defect is detected and add CI. The comment and picture workflows below are optional for engineering tests.
 
 ## Add it to a repository

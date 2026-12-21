@@ -121,8 +121,14 @@ def mesh_check(raw, solids, *, visit=None):
             "invalid embedded GLB buffer")
     nodes = doc["nodes"]
     count = len(solids)
-    require(len(nodes) == count + 1 and len(doc["meshes"]) == count and
-            doc["scene"] == 0 and doc["scenes"] == [{"nodes": [0]}], "unexpected GLB scene")
+    scenes = array(doc["scenes"], "scenes")
+    require(len(nodes) == count + 1 and len(doc["meshes"]) == count and len(scenes) == 1
+            and type(doc["scene"]) is int and doc["scene"] == 0, "unexpected GLB scene")
+    # A glTF scene may carry a display label. Only mesh names identify solids.
+    scene = scenes[0]
+    keys(scene, "nodes", "name", where="GLB scene")
+    require(type(scene.get("name", "")) is str and scene["nodes"] == [0]
+            and type(scene["nodes"][0]) is int, "unexpected GLB scene")
     root = nodes[0]
     keys(root, "name children rotation scale", where="GLB root")
     require(root["children"] == list(range(1, count + 1)) and root["scale"] == [.001] * 3 and

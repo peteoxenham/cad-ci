@@ -14,16 +14,18 @@ from zipfile import ZipFile
 
 from cad_ci import review as diff, surface
 from cad_ci import publish as publisher
-from cad_ci.checks import Invalid
+from cad_ci.checks import Invalid, mesh_check
 from cad_ci.comment import MARK, PREVIOUS, comment, frames
 
 BASE, HEAD = "a"*40, "b"*40
 ASSET = "https://github.com/user-attachments/assets/01234567-89ab-cdef-0123-456789abcdef"
 
 
-def glb(bounds, *, moved=False, offset=0):
+def glb(bounds, *, moved=False, offset=0, scenes=None):
     root = dict(name="Fixture", scale=[.001]*3, rotation=[-2**-.5, 0, 0, 2**-.5], children=list(range(1, len(bounds)+1)))
     doc = dict(nodes=[root], meshes=[], accessors=[], bufferViews=[], scene=0, scenes=[{"nodes": [0]}])
+    if scenes is not None:
+        doc["scenes"] = scenes
     buf = bytearray()
 
     def store(values, indices=False):
@@ -88,6 +90,19 @@ def trigger():
 
 
 class Comparison(unittest.TestCase):
+    def test_a_scene_label_does_not_change_body_identity_or_geometry(self):
+        base = model()
+        boxes = {k: s["bounds"] for k, s in base["solids"].items()}
+        scenes = [{"name":"Keyed block", "nodes":[0]}]
+        proposed = glb(boxes, scenes=scenes)
+        self.assertEqual(mesh_check(proposed, base["solids"]), mesh_check(base["glb"], base["solids"]))
+        for other in ([], scenes*2, [{"name":4, "nodes":[0]}], [{"name":"Part", "nodes":[1]}],
+                      [{"name":"Part", "nodes":[False]}], [{"name":"Part", "nodes":[0], "translation":[0,1,0]}]):
+            with self.subTest(scenes=other), self.assertRaises(Invalid):
+                mesh_check(glb(boxes, scenes=other), base["solids"])
+        with self.assertRaisesRegex(Invalid, "transform"):
+            mesh_check(glb(boxes, moved=True, scenes=scenes), base["solids"])
+
     def test_api_reads_literal_features_and_reports_renames(self):
         from cad_ci import api
         pin = {"command": "solid.cylinder", "params": {

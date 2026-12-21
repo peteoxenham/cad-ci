@@ -4,7 +4,7 @@ Use a versioned requirement to check **one design**. Compare revisions with [the
 
 ## Try it outside a CAD project
 
-The [examples guide](../examples/README.md) includes a complete data-only project, an independent Python check, expected outcomes and a checklist for adapting both. Start there to test the installation without any existing files.
+The [examples guide](../examples/README.md) includes a complete data-only project, independent Python checks, expected outcomes and an adoption checklist. Start there to test the installation without any existing files. The [keyed block](../examples/keyed_block/README.md) demonstrates computing a worst-case bound over manufacturing limits. Report that bound as its own measurement. Applying the same tolerance again as reading uncertainty would count it twice.
 
 Use Python 3.10+ and a clean checkout of cad-ci at a reviewed release commit containing this API. No package install, modeler, renderer, GitHub access or credentials are needed to run checks. With that checkout on `PYTHONPATH`, run [cartridge.py](../examples/cartridge.py) from any folder.
 

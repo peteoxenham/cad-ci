@@ -287,3 +287,179 @@ class BundleTests(unittest.TestCase):
         mesh.symlink_to("link-target.glb")
         with self.assertRaisesRegex(api.Invalid, "regular model"):
             self.evaluate()
+
+
+class KeyedBlockTests(unittest.TestCase):
+    """Controls from the independent drawing and hand-calculated station C section."""
+
+    def setUp(self):
+        from examples.keyed_block.cases import examples
+        self.cases = examples()
+        self.good = self.cases["good"]
+
+    def rows(self, assembly):
+        from examples.keyed_block.checks import evaluate
+        return {r["id"]: r for r in evaluate(assembly)["results"]}
+
+    def test_complete_pattern_and_limiting_values(self):
+        rows = self.rows(self.good)
+        self.assertEqual(len(rows), 70)
+        self.assertTrue(all(r["status"] == "pass" and r["policy"] == "required" for r in rows.values()))
+        for station in "abcd":
+            for key, value in {"tap-room": .0501934765, "engagement": .4035, "back-wall": .108,
+                               "tip-room": .08475, "recess": .0605, "floor": .4335, "shank": .02725,
+                               "head": .0235, "neck": .00225, "land": .03625}.items():
+                self.assertAlmostEqual(rows[station+"-"+key]["value"], value)
+        for key, value in {"press-min": .0001, "press-max": .0004, "slip": .00035,
+                           "slip-max": .0024, "pin-end": .0445, "pin-land": .305,
+                           "web": .1845, "c-insertion": .0255}.items():
+            self.assertAlmostEqual(rows[key]["value"], value)
+
+    def test_every_seed_trips_only_the_intended_checks(self):
+        def four(*ids):
+            return {station+"-"+key for station in "abcd" for key in ids}
+        expected = {
+            "good": set(), "shallow-drill": {"c-tap-room"}, "overtravel": four("back-wall"),
+            "thin-plate": four("back-wall") | {"drill-window"},
+            "thick-block": four("engagement"), "short": four("engagement", "hardware"),
+            "long": four("tip-room", "hardware"), "bottom": {"c-tip-room", "length-window"},
+            "shoulder": four("engagement") | {"length-window"}, "unknown": four("engagement") | {"length-window"},
+            "proud": {"c-recess", "c-engagement", "length-window"}, "tight-head": {"c-head"},
+            "tight-neck": {"c-neck"}, "offset-bore": {"pattern", "c-shank", "c-neck", "c-land"},
+            "thin-seat": {"c-land"}, "wrong-thread": {"c-hardware"}, "washer": {"c-hardware"},
+            "mixed": {"layout", "c-hardware"}, "missing": {"layout", "c-hardware", "keying", "length-window"},
+            "loose-pin": {"press-min"}, "tight-pin": {"press-max"}, "mislocated": {"slip"},
+            "pin-bottom": {"pin-end"}, "missing-pin": {"layout"}, "centered": {"keying"},
+            "blocked": {"c-insertion"}, "short-key": four("driver"), "collar": {"c-driver"},
+            "out-of-order": {"sequence"},
+        }
+        self.assertEqual(expected.keys(), self.cases.keys())
+        for case, assembly in self.cases.items():
+            with self.subTest(case=case):
+                rows = self.rows(assembly)
+                self.assertEqual({k for k, r in rows.items() if r["blocking"]}, expected[case])
+                for key in expected[case]:
+                    missing = case == "unknown" or (case == "missing" and key in ("length-window", "keying"))
+                    self.assertEqual(rows[key]["status"], "unknown" if missing else "fail")
+
+    def test_windows_predict_the_direct_checks_at_and_outside_each_boundary(self):
+        from examples.keyed_block.drawing import Size, pm
+        rows = self.rows(self.good)
+        limits = rows["length-window"]["witness"]
+        self.assertEqual((limits["minimum_nominal"], limits["maximum_nominal"]), (.9715, 1.02225))
+        drill = rows["drill-window"]["witness"]
+        self.assertAlmostEqual(drill["minimum_nominal"], 1.1148065235)
+        self.assertAlmostEqual(drill["maximum_nominal"], 1.133)
+        for length, failure in ((.97149, "engagement"), (.9715, None), (1.02225, None), (1.02226, "tip-room")):
+            screw = replace(self.good.stations[0].screw, length=Size(length, .030))
+            edited = replace(self.good, stations=tuple(replace(s, screw=screw) for s in self.good.stations))
+            trial = self.rows(edited)
+            for name in ("engagement", "tip-room"):
+                self.assertEqual(trial["c-"+name]["blocking"], failure == name)
+        for depth, failure in ((1.1148, "tap-room"), (1.11481, None), (1.133, None), (1.13301, "back-wall")):
+            stations = tuple(replace(s, drill_to_tip=pm(depth, .005)) for s in self.good.stations)
+            trial = self.rows(replace(self.good, stations=stations))
+            for name in ("tap-room", "back-wall"):
+                self.assertEqual(trial["d-"+name]["blocking"], failure == name)
+        # Individually feasible corners can still demand incompatible lengths.
+        bad = self.cases["proud"]
+        self.assertLess(self.rows(bad)["length-window"]["value"], 0)
+        self.assertTrue(all(lo < hi for lo, hi in self.rows(bad)["length-window"]["witness"]["stations"].values()))
+
+    def test_five_pitch_lead_and_tip_must_both_fit(self):
+        rows = self.rows(self.cases["shallow-drill"])
+        w = rows["c-tap-room"]["witness"]
+        self.assertAlmostEqual(w["lead"], .3125)
+        self.assertAlmostEqual(w["cylinder"], .9614434765)
+        # Counting the cone as full diameter or forgetting the five pitches hides this defect.
+        self.assertGreater(w["cylinder"] + w["point"] - w["last_full"] - w["lead"], .04)
+        self.assertGreater(w["cylinder"] - w["last_full"], .04)
+        self.assertAlmostEqual(rows["c-tap-room"]["value"], -.0123065235)
+        self.assertEqual(self.rows(replace(self.good, tap_lead=2))["c-tap-room"]["witness"]["lead"], .3125)
+        self.assertEqual(self.rows(replace(self.good, tap_lead=6))["c-tap-room"]["status"], "fail")
+
+    def test_tap_end_and_thread_overlap_are_separate_constraints(self):
+        bottom = self.rows(self.cases["bottom"])
+        self.assertEqual(bottom["c-engagement"]["status"], "pass")
+        self.assertAlmostEqual(bottom["c-tip-room"]["value"], -.009)
+        shoulder = self.rows(self.cases["shoulder"])
+        self.assertAlmostEqual(shoulder["c-engagement"]["value"], .1575)
+        self.assertAlmostEqual(shoulder["c-tip-room"]["value"], .08475)
+        self.assertAlmostEqual(self.rows(self.cases["thick-block"])["c-engagement"]["value"], .341)
+        self.assertNotIn("value", self.rows(self.cases["unknown"])["a-engagement"])
+
+    def test_dowel_rejects_rotations_even_with_clear_screws(self):
+        poses = self.rows(self.good)["keying"]["witness"]["poses"]
+        self.assertEqual(len(poses), 7)
+        for key, pose in poses.items():
+            self.assertGreater(pose["margin"], 0, key)
+        centered = self.rows(self.cases["centered"])
+        for angle in (90, 180, 270):
+            self.assertLess(centered["keying"]["witness"]["poses"][f"upright-{angle}"]["margin"], 0)
+        slip = self.rows(self.cases["mislocated"])["slip"]
+        self.assertAlmostEqual(slip["witness"]["diametral"], .0017)
+        self.assertAlmostEqual(slip["value"], -.00015)
+        bad = replace(self.good, pin=replace(self.good.pin, press_at=(1.235, 1.25)))
+        self.assertLess(self.rows(bad)["web"]["value"], 0)
+
+    def test_staged_and_seated_screw_can_miss_a_collision(self):
+        hit = self.rows(self.cases["blocked"])["c-insertion"]
+        for stage in ("staged", "seated", "shank"):
+            self.assertGreater(hit["witness"][stage], 0)
+        self.assertAlmostEqual(hit["witness"]["head"], -.037)
+        self.assertAlmostEqual(hit["value"], -.037)
+
+    def test_pin_and_seat_limits_are_independent(self):
+        from examples.keyed_block.drawing import Size, pm
+        for change, finding in [
+            (dict(slip=Size(.2527)), "slip-max"),
+            (dict(socket_depth=pm(.780, .003)), "pin-roof"),
+            (dict(insertion=pm(.455, .005)), "pin-land"),
+            (dict(press_at=(1.1, 1.), slip_at=(1.1, 1.)), "web"),
+        ]:
+            with self.subTest(change=change):
+                pin = replace(self.good.pin, **change)
+                rows = self.rows(replace(self.good, pin=pin))
+                self.assertEqual(rows[finding]["status"], "fail")
+                self.assertEqual(rows["slip"]["status"], "pass")
+                self.assertEqual(rows["pin-end"]["status"], "pass")
+
+    def test_touching_the_work_stop_is_not_installation_clearance(self):
+        low, high = self.good.stop
+        # Maximum head radius 0.285 plus 0.002 radial position error.
+        for edge, expected in ((1.53699, "fail"), (1.537, "fail"), (1.53701, "pass")):
+            stop = ((edge, *low[1:]), high)
+            self.assertEqual(self.rows(replace(self.good, stop=stop))["c-insertion"]["status"], expected)
+
+    def test_station_coverage_and_invalid_inputs(self):
+        from examples.keyed_block.drawing import Size
+        stations = self.good.stations
+        for items in (stations[:-1], stations + stations[:1], stations[:3] + stations[:1]):
+            self.assertTrue(self.rows(replace(self.good, stations=items))["layout"]["blocking"])
+        bad = replace(stations[-1], point_angle=Size(180))
+        self.assertEqual(self.rows(replace(self.good, stations=stations[:-1]+(bad,)))["d-tap-room"]["status"],
+                         "error")
+        for invalid in (dict(radial_position=-.0001), dict(drill_overshoot=float("nan")), dict(tap_lead=True)):
+            with self.assertRaises(ValueError):
+                self.rows(replace(self.good, **invalid))
+
+    def test_sufficient_bit_reach_can_still_leave_a_holder_collision(self):
+        rows = self.rows(self.cases["collar"])
+        w = rows["c-driver"]["witness"]
+        self.assertGreater(min(w["side"], w["pocket"], w["reach"]), 0)
+        self.assertLess(w["collar"], 0)
+        self.assertEqual(rows["c-insertion"]["status"], "pass")
+        for station in "abd":
+            self.assertEqual(rows[station+"-driver"]["status"], "pass")
+
+    def test_example_cli_returns_a_report_for_failures(self):
+        for case, code in [(None, 0), ("blocked", 1), ("unknown", 1)]:
+            cmd = [sys.executable, "-m", "examples.keyed_block", "--json"]
+            if case:
+                cmd.extend(["--defect", case])
+            proc = subprocess.run(cmd, cwd=Path(__file__).resolve().parents[1], capture_output=True)
+            self.assertEqual(proc.returncode, code, proc.stderr)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["inputs"]["case"], case or "good")
+            self.assertEqual(report["blocking"], bool(code))
+            self.assertEqual(len(report["results"]), 70)
