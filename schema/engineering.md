@@ -4,6 +4,8 @@ Use a versioned requirement to check **one design**. Compare revisions with [the
 
 ## Try it outside a CAD project
 
+The [examples guide](../examples/README.md) includes a complete data-only project, an independent Python check, expected outcomes and a checklist for adapting both. Start there to test the installation without any existing files.
+
 Use Python 3.10+ and a clean checkout of cad-ci at a reviewed release commit containing this API. No package install, modeler, renderer, GitHub access or credentials are needed to run checks. With that checkout on `PYTHONPATH`, run [cartridge.py](../examples/cartridge.py) from any folder.
 
 ```sh
@@ -18,7 +20,7 @@ Try `--defect shoulder` and `--defect unknown`. The first changes the start of u
 
 ## Check a bundle without running its code
 
-Save this example as `requirements.json` in a project that exports `cover`, `rail` and `stop`. Run `python3 -m cad_ci test cad requirements.json` from that project. Add `--json` for the report. Use your own limits and sources.
+Save this example as `requirements.json` in a project that exports `cover`, `rail` and `stop` with reconciled exchanges. Run `python3 -m cad_ci test cad requirements.json` from a trusted project with the runner on the import path. Add `--json` for the report. Use your own limits and sources. The [mesh-only slide fixture](../examples/slide/requirements.json) has its own explicit exchange policy.
 
 ```json
 {

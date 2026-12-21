@@ -1,6 +1,6 @@
 # CAD bundle
 
-A bundle is one directory. Body identity is the mesh name. A rename is one added solid and one removed solid.
+A bundle is one directory. Body identity is the mesh name. A rename is one added solid and one removed solid. Try the [synthetic slide exporter](../examples/README.md#check-a-bundle) to create both files and exercise two requirements.
 
 | File | Required | Role |
 |---|---|---|

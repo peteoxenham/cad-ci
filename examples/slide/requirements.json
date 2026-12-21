@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "require_exchanges": false,
+  "checks": [
+    {
+      "id": "rail-space",
+      "question": "Does the seated cover leave room beside the rail?",
+      "source": "Synthetic fixture A, section through the guide, 0.5 mm nominal minimum",
+      "next_check": "Check the guide offset and the tolerance stack.",
+      "pair": ["cover", "rail"],
+      "minimum_mm": 0.5
+    },
+    {
+      "id": "stop-seat",
+      "question": "Does the cover touch its stop without penetrating it?",
+      "source": "Synthetic fixture A, axial stop, 0.002 mm numerical contact band",
+      "next_check": "Inspect the bearing faces and verify the seat area separately.",
+      "pair": ["cover", "stop"],
+      "contact_mm": 0.002
+    }
+  ]
+}

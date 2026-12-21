@@ -166,6 +166,40 @@ class ComputationTests(unittest.TestCase):
             self.assertEqual(rib["witness"]["closest_travel_mm"], [25, 37])
 
 
+class SlideExample(unittest.TestCase):
+    def test_a_separate_project_runs_every_variant_against_the_same_requirements(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)/"other project"
+            shutil.copytree(root/"examples"/"slide", project)
+            rules = project/"requirements.json"
+            rule_digest = sha256(rules.read_bytes()).hexdigest()
+            for mode, expected in (("good", ("pass", "pass")), ("tight", ("fail", "pass")),
+                                   ("unseated", ("pass", "fail")), ("intrusion", ("pass", "fail")),
+                                   ("missing", ("unknown", "pass"))):
+                with self.subTest(mode=mode):
+                    folder = project/mode
+                    options = [] if mode == "good" else ["--defect", mode]
+                    subprocess.run([sys.executable, "-I", "export.py", str(folder), *options],
+                                   cwd=project, check=True)
+                    trial = subprocess.run([sys.executable, "-E", "-s", "-m", "cad_ci", "test",
+                                            str(folder), str(rules), "--json"], cwd=root,
+                                           capture_output=True, text=True)
+                    self.assertEqual(trial.returncode, int(mode != "good"), trial.stderr)
+                    result = json.loads(trial.stdout)
+                    self.assertEqual(result["inputs"]["requirements_sha256"], rule_digest)
+                    self.assertIsNone(result["inputs"]["exchanges"])
+                    rail, seat = result["results"]
+                    self.assertEqual((rail["id"], seat["id"]), ("rail-space", "stop-seat"))
+                    self.assertEqual((rail["status"], seat["status"]), expected)
+                    if mode == "intrusion":
+                        self.assertEqual(seat["witness"]["overlap_mm3"], 18)
+                    if mode == "tight":
+                        self.assertEqual(rail["margin"], -.25)
+                    if mode == "missing":
+                        self.assertNotIn("value", rail)
+
+
 class BundleTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
