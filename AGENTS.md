@@ -2,7 +2,7 @@
 
 ## Adding engineering tests
 
-Start with the [two runnable examples](examples/README.md), then read the [engineering contract](schema/engineering.md). Use the [read-only workflow](templates/engineering.yml) for data-only bundle checks. This path needs no publisher or attachment token.
+Start with the [runnable examples](examples/README.md), then read the [engineering contract](schema/engineering.md). Use the [read-only workflow](templates/engineering.yml) for data-only bundle checks. This path needs no publisher or attachment token.
 
 1. In the consuming project, identify the interface, intended contact, relevant poses and independent source of the limit. Name the datum and units. Make unknowns explicit. Keep the rule outside the model generator.
 2. Start with a single check. Use the JSON format for reported gaps. For an interval, swept path or custom measurement, write a trusted project function. Keep model loading and engineering decisions in that project. Never import candidate code from a bundle or a requirements file.
@@ -10,6 +10,10 @@ Start with the [two runnable examples](examples/README.md), then read the [engin
 4. Record how to rerun locally, why the check is required or exploratory, exclusions and the next check. Review the requirement change independently. Pin the runner to the reviewed release commit.
 
 For changes here, keep synthetic test cases in `tests/test_engineering.py` and the public sample projects in `examples/`. Run the full test suite below and the commands in the examples from a fresh directory. Keep all private inputs out of this repository.
+
+Use the [keyed block](examples/keyed_block/README.md) for a tolerance or installation check. Keep the drawing separate from its requirements. Test both sides of each feasible interval, one corner changed in isolation, and a defect missed by nominal geometry. Verify `--defect blocked` catches the moving head while both end poses clear. Retain the unknown case. Never infer threads from a smooth cylinder.
+
+Use plain technical descriptions in the examples and drawings. Label each view with the feature or measurement it shows. Avoid slogans.
 
 ## Adding comparison comments
 

@@ -1,6 +1,6 @@
 # Run a first engineering check
 
-Both examples use synthetic dimensions. Start in the root of a cad-ci checkout with Python 3.10 or newer. The tests need only the standard library. The first example uses a [bundle](../schema/bundle.md). The second supplies its own measurements in Python.
+Start in the root of a cad-ci checkout with Python 3.10 or newer. Each example uses synthetic geometry and the standard library. Try the [slide](#check-a-bundle) for a data-only bundle, the [cartridge](#test-a-custom-measurement) for a small Python check or the [keyed block](keyed_block/README.md) for a complete dimensional stack.
 
 ## Check a bundle
 
@@ -36,6 +36,18 @@ python3 -m examples.cartridge --defect shoulder
 ```
 
 With the shoulder defect, projection stays at 2 mm and usable overlap drops from 6 to 2 mm against a 5 mm requirement. Try `--defect unknown` to remove the interval or `--defect rib` to obstruct the path from 25 to 37 mm. Both endpoints of that path remain clear. These limits and the axis-aligned box calculation apply only to the example.
+
+## Test a joint at its tolerance limits
+
+The [keyed block](keyed_block/README.md) uses four identical 3/8-16 socket head cap screws and an offset 1/4 inch dowel. The drawing, acceptance checks and deliberate defects live in separate files. All dimensions are in inches.
+
+```sh
+python3 -m examples.keyed_block
+python3 -m examples.keyed_block --defect shallow-drill
+python3 -m examples.keyed_block --defect blocked --json
+```
+
+Expect a pass, then two intentional failures. The shallow pilot leaves too little space for the five tap lead pitches at C. The obstructed path passes the endpoint checks but catches the screw head partway down. The full list of defects and the dimensioned section are in the [project guide](keyed_block/README.md).
 
 ## Use this in your repository
 
