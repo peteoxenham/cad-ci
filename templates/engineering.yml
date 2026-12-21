@@ -1,0 +1,39 @@
+# Land requirements.json first. Replace PIN with a release commit and adjust
+# the two project paths in both the sparse checkouts and the command below.
+name: CAD requirements
+on:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  requirements:
+    if: github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: peteoxenham/cad-ci
+          ref: PIN
+          path: runner
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: accepted
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /requirements.json
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /cad/review.json
+            /cad/model.glb
+      - name: Check proposed evidence against accepted limits
+        working-directory: runner
+        run: python3 -E -s -m cad_ci test ../candidate/cad ../accepted/requirements.json

@@ -24,6 +24,18 @@ python3 -m cad_ci impact ancestor.json base.json head.json
 
 Producers can also import the [Python API](schema/impact.md#python-api) for feature inputs, comparison and rendering. The existing two-revision actions and bundle format stay unchanged.
 
+## Test a design
+
+Keep [engineering requirements](schema/engineering.md) beside the design. Run them on a single [bundle](schema/bundle.md) as you iterate or in a read-only CI job.
+
+```sh
+python3 -m cad_ci test cad requirements.json --json
+python3 -m examples.cartridge
+python3 -m examples.cartridge --defect shoulder
+```
+
+The last command fails on purpose. The bolt still projects 2 mm but has lost most of its usable thread overlap. The [standalone example](examples/cartridge.py) also tests straight withdrawal and missing evidence using ordinary Python functions. Only required findings and analysis errors block the run. A passing check applies to the stated inputs and limits.
+
 ## Add it to a repository
 
 An agent wiring this into another repository should follow these steps and [schema/bundle.md](schema/bundle.md). Do not copy this Python into that repository. Pin the actions. GitHub Marketplace lists the root comparison action. The comment publisher is `peteoxenham/cad-ci/publish` and is not a separate listing.

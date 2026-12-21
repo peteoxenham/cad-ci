@@ -3,6 +3,7 @@ import json
 import math
 import re
 import struct
+from hashlib import sha256
 from pathlib import Path
 
 VERSION = 1
@@ -70,12 +71,18 @@ def parse(data):
     return json.loads(data, object_pairs_hook=_pairs, parse_constant=_nonfinite)
 
 
-def read(path):
+def read_with_digest(path):
+    """Identify the same bytes that were parsed, including original line endings."""
     try:
         require(path.is_file() and not path.is_symlink(), f"expected a regular file {path}")
-        return parse(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        return parse(raw.decode("utf-8")), sha256(raw).hexdigest()
     except (ValueError, UnicodeError) as exc:
         raise Invalid(f"{path} · {exc}") from exc
+
+
+def read(path):
+    return read_with_digest(path)[0]
 
 
 def pretty(v):
@@ -163,11 +170,11 @@ def mesh_check(raw, solids, *, visit=None):
 def bundle(path):
     """Read one committed assembly directory. Identity is the mesh name."""
     folder = Path(path)
-    report = read(folder / "review.json")
+    report, review_digest = read_with_digest(folder / "review.json")
     keys(report, "version solids owners",
          "overlaps gaps components parameters fingerprints inputs walls exchanges",
          where="review")
-    require(report["version"] == VERSION, "unsupported bundle")
+    require(type(report["version"]) is int and report["version"] == VERSION, "unsupported bundle")
     solids = {}
     for name, body in report["solids"].items():
         code(name, "solid")
@@ -182,10 +189,11 @@ def bundle(path):
     def pairs(rows, label):
         out = {}
         for row in array(rows, label, False):
-            require(len(row) >= 3, f"short {label}")
+            require(len(array(row, label)) >= 3, f"short {label}")
             key = tuple(sorted((code(row[0], "solid"), code(row[1], "solid"))))
             require(key[0] != key[1] and key not in out and key[0] in solids and key[1] in solids, f"bad {label}")
             out[key] = scalar(row[2], label)
+            require(out[key] >= 0, f"negative {label}")
         return out
 
     inputs = {}
@@ -198,14 +206,18 @@ def bundle(path):
         require(name in solids and len(array(spec, "wall")) == 4, "bad wall")
         walls[code(name, "solid")] = tuple(scalar(v, "wall") for v in spec)
     exchanges = report.get("exchanges")
-    if exchanges is not None:
+    if "exchanges" in report:
         keys(exchanges, "reconciled worst_bbox_mm", where="exchanges")
         require(exchanges["reconciled"] is True, "native and STEP exchange were not reconciled")
         require(0 <= scalar(exchanges["worst_bbox_mm"], "bounds error") <= 0.05, "exchange bounds disagree")
-    glb = (folder / "model.glb").read_bytes()
+    mesh = folder / "model.glb"
+    require(mesh.is_file() and not mesh.is_symlink(), "expected a regular model.glb")
+    glb = mesh.read_bytes()
     mesh_check(glb, solids)
     return {
         "solids": solids, "owners": owners, "glb": glb,
+        "review_sha256": review_digest,
+        "overlaps_reported": "overlaps" in report,
         "overlaps": pairs(report.get("overlaps", []), "overlap"),
         "gaps": pairs(report.get("gaps", []), "gap"),
         "components": {code(k, "component", ID): code(v, "fingerprint") for k, v in report.get("components", {}).items()},

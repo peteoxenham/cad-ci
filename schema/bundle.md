@@ -31,6 +31,8 @@ A bundle is one directory. Body identity is the mesh name. A rename is one added
 
 `overlaps` and `gaps` are already computed by the producer. This package does not rerun a kernel. `inputs` are literal feature dimensions. `walls` describes a simple axis-aligned cylinder so an unchanged wall can stay gray. `components` and `parameters` let the comment separate an edited source from a body that moved without one.
 
+For [engineering checks](engineering.md), report each unordered pair once per list using listed solid names, with finite nonnegative volume in mm³ or distance in mm. Supply the complete overlap list for the checked interfaces. An empty list claims no interference. Omission leaves that evidence unknown. Use regular files for both inputs. The JSON fragment above illustrates individual fields and needs the bolt and cover solids and owners to form a complete bundle.
+
 ## Exact files and the GLB
 
 This package reconciles the GLB with `review.json` on every review. Each mesh box must lie within 0.33 mm of the reported box, and the mesh names must be the solid names. The GLB is the view that is drawn. It is a faceted mesh, so a small surface change can appear or disappear with the triangulation.
