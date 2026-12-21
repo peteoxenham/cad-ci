@@ -1,6 +1,6 @@
 # cad-ci
 
-Compare two revisions of a named CAD assembly and post the result on a pull request. The comparison reads committed files. It does not rebuild the model and it does not decide that a part may be made.
+[Test a design](#test-a-design) against engineering requirements, [review parallel edits](#review-parallel-edits-before-export) or [compare two CAD revisions](#what-a-comment-shows) on a pull request. The tools read committed evidence. Your project owns the model rebuild and release decisions.
 
 ## What a comment shows
 
@@ -23,6 +23,22 @@ python3 -m cad_ci impact ancestor.json base.json head.json
 ```
 
 Producers can also import the [Python API](schema/impact.md#python-api) for feature inputs, comparison and rendering. The existing two-revision actions and bundle format stay unchanged.
+
+## Test a design
+
+Try the [working examples](examples/README.md) from a clean checkout with Python 3.10 or newer. The test command needs no CAD application, third-party Python package or access token.
+
+```sh
+trial="$(mktemp -d)"
+python3 examples/slide/export.py "$trial/cad"
+python3 -m cad_ci test "$trial/cad" examples/slide/requirements.json
+python3 -m examples.cartridge
+python3 -m examples.cartridge --defect shoulder
+```
+
+The last command fails on purpose. The bolt still projects 2 mm but has lost most of its usable thread overlap. The [standalone example](examples/cartridge.py) also tests straight withdrawal and missing evidence using ordinary Python functions. Only required findings and analysis errors block the run. A passing check applies to the stated inputs and limits.
+
+**For another project**, keep its [requirements](schema/engineering.md) separate from the model. Use the [read-only test workflow](templates/engineering.yml) to compare accepted limits with the proposed [bundle](schema/bundle.md). For custom measurements, import the [Python API](schema/engineering.md#write-a-custom-check) from trusted project code. [Follow the setup guide](examples/README.md#use-this-in-your-repository) to pin the runner, prove a defect is detected and add CI. The comment and picture workflows below are optional for engineering tests.
 
 ## Add it to a repository
 

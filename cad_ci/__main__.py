@@ -1,4 +1,4 @@
-"""Compare source snapshots or CAD bundles, or publish from a trusted workflow."""
+"""Compare CAD, test engineering requirements, or publish from a trusted workflow."""
 import argparse
 from pathlib import Path
 
@@ -18,10 +18,25 @@ def main(argv=None):
     compare.add_argument("--head-commit")
     compare.add_argument("--title", default="CAD")
     commands.add_parser("publish", help="post the validated review from a workflow_run on the default branch")
+    test = commands.add_parser("test", help="check a bundle against independent gap requirements")
+    test.add_argument("bundle", type=Path)
+    test.add_argument("requirements", type=Path)
+    test.add_argument("--json", action="store_true", help="emit a machine-readable report")
     inspect = commands.add_parser("impact", help="compare three source snapshots without building CAD")
     for role in ("ancestor", "base", "head"):
         inspect.add_argument(role, type=Path)
     args = parser.parse_args(argv)
+    if args.command == "test":
+        from .checks import pretty
+        from .engineering import describe, test_bundle
+        try:
+            report = test_bundle(args.bundle, args.requirements)
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError, OSError, OverflowError) as exc:
+            parser.error(str(exc))
+        print(pretty(report) if args.json else describe(report), end="")
+        if report["blocking"]:
+            raise SystemExit(1)
+        return
     if args.command == "impact":
         from .checks import Invalid, pretty, read
         from .impact import impact
